@@ -1,59 +1,74 @@
 # E-Commerce Web App
 
-![E-Commerce Web App](./thumbnail.jpg)
+Gadget Gully is a demo shop for phones, sound and watches that don't exist. It's built with React, Firebase and Stripe to practise a basket, accounts and card payments. Nothing is delivered and no real money is taken.
 
-An online shop demo, built with React and Firebase to practise accounts, a basket and card payments. The products are samples, and nothing is sold or delivered.
+![The home page of Gadget Gully](./thumbnail.webp)
 
 ## Features
 
-- Sign up and log in with an email and password
-- A page of sample products, such as phones and earphones
-- Add products to the basket and remove them, with a running total
-- Card payment with Stripe, in test mode
-- Each order is saved in Firestore
+- Search, categories and sorting by price, with links that can be shared
+- A page for each product, drawn in code with no image files
+- A basket that is still there after a refresh, and in other tabs
+- Checkout with a test card, or as a demo order when card payments are off
+- Accounts with an email and password, and a list of past orders
+- Light and dark themes, for phones, tablets and computers
 
-## Technologies Used
+## Built with
 
-- **Client:** [React](https://react.dev/) with the Context API, React Router, Material UI and Axios
-- **Accounts and orders:** [Firebase](https://firebase.google.com/) Authentication and Firestore
-- **Payments:** [Stripe](https://stripe.com/), through an Express API that runs as a Firebase function
+- **Client:** React 19, React Router, Vite, plain CSS
+- **Accounts and orders:** Firebase Authentication and Firestore
+- **Payments:** Stripe Checkout, through a Vercel function
 
-## Getting Started
+## Run it locally
 
-You need Node.js, the [Firebase CLI](https://firebase.google.com/docs/cli), and your own Firebase project and Stripe account.
+You need Node.js 22 or newer.
 
-1. Clone the repository and install both parts:
+```sh
+git clone https://github.com/Mukesh-Sharma400/E-Commerce.git
+cd E-Commerce
+npm install
+npm run dev
+```
 
-   ```bash
-   git clone https://github.com/Mukesh-Sharma400/E-Commerce.git
-   cd E-Commerce
-   npm install
-   npm install --prefix functions
+The shop opens at http://localhost:3000. It works without any settings, with demo orders in place of card payments.
+
+Other commands: `npm test`, `npm run lint` and `npm run build`.
+
+## Card payments
+
+Card payments are off until you add a key:
+
+1. In the [Stripe dashboard](https://dashboard.stripe.com/test/apikeys), copy the secret key for **test mode**. It starts with `sk_test_`.
+2. On your computer, copy `.env.example` to `.env` and add the key. On Vercel, add it as the environment variable `STRIPE_SECRET_KEY` and deploy again.
+
+The key is only read by `api/checkout.js` on the server. Never put it in the code. Keys for real payments are refused, because this shop delivers nothing.
+
+The browser only sends what is in the basket. The server looks up the prices itself, and an order is only marked as paid after Stripe confirms it.
+
+## Accounts
+
+Accounts use the Firebase project in `src/firebase.js`. To use your own:
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com/), and turn on **Email/Password** sign-in and Firestore.
+2. Put its settings in `src/firebase.js`, and its name in `.firebaserc`.
+3. Publish the rules, which let people see only their own orders:
+
+   ```sh
+   npx firebase-tools login
+   npx firebase-tools deploy --only firestore:rules
    ```
 
-2. Use your own settings:
+If an order can't be saved to the account, it's kept in the browser instead.
 
-   - Firebase project: `src/firebase.js` and `.firebaserc`
-   - Stripe publishable test key: `src/App.js`
-   - Stripe secret test key: `functions/index.js`. Never commit this one.
-   - Address of the payment API: `src/axios.js`. It contains the name of the Firebase project.
+## Files
 
-3. Start the payment API:
-
-   ```bash
-   cd functions
-   npm run serve
-   ```
-
-4. In a second terminal, start the shop from the project's folder, then open http://localhost:3000:
-
-   ```bash
-   npm start
-   ```
-
-## Good to know
-
-This is an early project from 2022. The browser sends the total to be paid, so don't use it for real payments as it is.
+| File                            | What it does                                 |
+| ------------------------------- | -------------------------------------------- |
+| `src/data/products.js`          | The products and their prices                |
+| `src/components/ProductArt.jsx` | The drawing of each product                  |
+| `src/cart.js`                   | The basket, used by the pages and the server |
+| `api/checkout.js`               | Makes and checks payments                    |
+| `src/orders.js`                 | Saves and lists orders                       |
 
 ## Author
 

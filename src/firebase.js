@@ -1,12 +1,22 @@
-// Import the functions you need from the SDKs you need
-import firebase from "firebase/compat/app";
-import "firebase/compat/auth";
-import "firebase/compat/firestore";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import { initializeApp } from "firebase/app";
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
+import {
+  collection,
+  doc,
+  getDocs,
+  getFirestore,
+  setDoc,
+} from "firebase/firestore/lite";
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+// These only name the project, and are meant to be public. Who can read what
+// is decided by firestore.rules.
 const firebaseConfig = {
   apiKey: "AIzaSyBXDq_1-m5RycNiljNM2mtezTVVmr8d66g",
   authDomain: "ecommerce-webapp-c76ae.firebaseapp.com",
@@ -17,9 +27,24 @@ const firebaseConfig = {
   measurementId: "G-GNMGQ9K044",
 };
 
-// Initialize Firebase
-const firebaseApp = firebase.initializeApp(firebaseConfig);
-const db = firebaseApp.firestore();
-const auth = firebase.auth();
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-export { db, auth };
+export const watchUser = (onChange) => onAuthStateChanged(auth, onChange);
+export const signUp = (email, password) =>
+  createUserWithEmailAndPassword(auth, email, password);
+export const logIn = (email, password) =>
+  signInWithEmailAndPassword(auth, email, password);
+export const logOut = () => signOut(auth);
+export const resetPassword = (email) => sendPasswordResetEmail(auth, email);
+
+const ordersOf = (userId) => collection(db, "users", userId, "orders");
+
+export const addOrder = (userId, order) =>
+  setDoc(doc(ordersOf(userId), order.id), order);
+
+export async function getOrders(userId) {
+  const { docs } = await getDocs(ordersOf(userId));
+  return docs.map((item) => ({ ...item.data(), id: item.id }));
+}
